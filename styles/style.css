@@ -46,3 +46,14 @@ body {
     text-align: center;
     margin-top: 20px;
 }
+.welcome{
+    text-align: center;
+    margin-top: 20px;
+    text-shadow: 0px 3px 5px chartreuse;
+}
+.logo-text{
+    background-color: #f7f7f7;
+    color: #000;
+    padding: 9px;
+    border-radius: 50%;
+}
