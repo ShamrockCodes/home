@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" type="text/css" href="../styles/style.css?v=2">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <style>
+            body {
+                max-width: 100%;
+                height: 100vh;
+                margin: 0 auto;
+                overflow-x: hidden;
+                padding: 1px;
+            }
+
+            .code-input-box{
+                
+               display:flex;
+               justify-content: space-between; 
+               
+            }
+            .code-input-box div{
+                margin: auto;
+                height: 50vh;
+
+                flex: 1; /* Ensures equal width for all boxes */
+                padding: 3px;
+                margin: 1px;
+                padding-right:5px;
+            }
+            .code-input-box div textarea{
+                resize: none; /* Disable resizing */
+                background-color: rgb(73, 75, 77);
+                width: 100%;
+                height: 60%;
+            }
+            .output-box{
+                padding: auto;
+       
+                max-width: 100%;
+                background-color: rgb(94, 109, 97);
+                height: 30vh;
+            }
+
+        </style>
+        <title>Sandbox</title>
+    </head>
+    <body>
+        <div>
+            <a href="../index.html">Home</a>
+        <h1 style="text-align: center;">Sandbox</h1>
+        <p>This is a simple sandbox for testing purposes.</p>
+        </div>
+        <div class="output-box">
+            
+
+        </div>
+        
+        
+        
+        
+        <div class="code-input-box">
+            <div class="html-code-input-box">
+                <textarea id="html-code-input" placeholder="Enter HTML Here."></textarea>
+            </div>
+            <div class="js-code-input-box">
+                <textarea id="js-code-input" placeholder="Enter JavaScript Here"></textarea>
+            </div>
+            <div class="css-code-input-box">
+                <textarea id="css-code-input" placeholder="Enter Css Here"></textarea>
+            </div>
+        </div>
+
+
+    </body>
+</html>
