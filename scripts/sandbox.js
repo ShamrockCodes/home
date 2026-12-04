@@ -2,7 +2,7 @@ const keys = {};
 
 document.addEventListener("keydown", (event) => {
     keys[event.key] = true;
-
+    console.log(event.key)
     if (keys["Control"] && keys["Enter"]) {
         console.log("Running code...");
         runCode();
