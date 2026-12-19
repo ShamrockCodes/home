@@ -1,11 +1,162 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        
-    </head>
-    <body>
-        <canvas id="tvCanvas" width="800" height="600"></canvas>
-        <script ></script>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Old TV</title>
 
-    </body>
+<head>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000000;
+        }
+        .canvas-container{
+            padding: 20px;
+           
+        }
+        canvas {
+            display: block;
+            
+            width: calc(100vw - 40px);
+            height: 50vh;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="canvas-container">
+    <canvas id="tvCanvas"></canvas>
+    </div>
+    <div class="remote-container">
+        <input type="button" value="volume +" onclick="
+             setGain+=.01;
+             gain.gain.value = setGain;
+            ;
+        ">
+        <input type="button" value="volume -" onclick="setGain-=.01
+        gain.gain.value=setGain
+        ">
+
+    </div>
+    <script>
+        const c = document.getElementById("tvCanvas");
+        const ctx = c.getContext("2d");
+
+
+
+        dot = {
+            entries: [],
+            generate: () => {
+                return {
+                    x: Math.floor(Math.random() * c.width + 1),
+                    y: Math.floor(Math.random() * c.height + 1),
+                    color: `#${((Math.floor(Math.random() * 17)).toString(16)).repeat(3)}`,
+                    size: 1
+
+                };
+            },
+            populate: () => {
+                for (i = 0; i < c.width * c.height; i++) {
+                    dot.entries.push(dot.generate());
+                }
+            },
+            update: () =>{
+                for(i=0;i<dot.entries.length;i++){
+                    dot.entries[i] = dot.generate();
+                  
+                }
+                   
+            },
+            draw: () => {
+                for (i = 0; i < dot.entries.length; i++) {
+                    ctx.fillStyle = dot.entries[i].color
+                    ctx.fillRect(dot.entries[i].x, dot.entries[i].y, 2, 2)
+                }
+            }
+
+
+        }
+        setGain=0.01
+        channel=2
+
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function createWhiteNoiseBuffer() {
+  const buffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    data[i] = Math.random() * channel - 1; // values between -1 and 1
+  }
+  return buffer;
+}
+
+const noiseSource = audioCtx.createBufferSource();
+noiseSource.buffer = createWhiteNoiseBuffer();
+noiseSource.loop = true;
+
+const gain = audioCtx.createGain();
+gain.gain.value = setGain;
+
+noiseSource.connect(gain).connect(audioCtx.destination);
+noiseSource.start();
+
+
+
+
+
+
+
+
+
+
+        function loop() {
+            ctx.clearRect(0, 0, c.width, c.height)
+            dot.draw()
+            dot.update()
+          
+            requestAnimationFrame(loop)
+        };
+
+        dot.populate()
+        loop();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+
+</body>
+
 </html>
