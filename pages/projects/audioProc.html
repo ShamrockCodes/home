@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+    <head>
+            <link rel="stylesheet" type="text/css" href="../../styles/style.css?v=2">
+            <script src="../../scripts/audio.js" ></script>
+            <title>Audio</title>
+    </head>
+    <body>
+        <h1>Audio Proccessor</h1>
+        <!DOCTYPE html>
+<html>
+<head>
+    <title>Microphone Monitor</title>
+</head>
+<body>
+
+<h2>Live Microphone Monitor</h2>
+
+<label>Microphone Input:</label>
+<select id="microphones"></select>
+
+<br><br>
+
+<label>Audio Output:</label>
+<select id="speakers"></select>
+
+<button id="chooseOutput">Choose Output</button>
+
+<br><br>
+
+<label>Volume:</label>
+<input
+    type="range"
+    id="volume"
+    min="0"
+    max="100"
+    value="100"
+>
+
+<br><br>
+
+<button id="start">Start Listening</button>
+<button id="stop">Stop Listening</button>
+
+<p id="status">Stopped</p>
+
+<script>
+const microphones = document.getElementById("microphones");
+const speakers = document.getElementById("speakers");
+const volume = document.getElementById("volume");
+const status = document.getElementById("status");
+
+const audio = new Audio();
+audio.volume = 1;
+
+let stream = null;
+
+// Load available audio devices
+async function loadDevices() {
+    const devices =
+        await navigator.mediaDevices.enumerateDevices();
+
+    const previousMic = microphones.value;
+    const previousSpeaker = speakers.value;
+
+    microphones.innerHTML = "";
+    speakers.innerHTML = "";
+
+    // Default output
+    speakers.add(new Option("System Default", ""));
+
+    devices.forEach(device => {
+        if (device.kind === "audioinput") {
+            microphones.add(
+                new Option(
+                    device.label || "Microphone",
+                    device.deviceId
+                )
+            );
+        }
+
+        if (
+            device.kind === "audiooutput" &&
+            device.deviceId !== "default"
+        ) {
+            speakers.add(
+                new Option(
+                    device.label || "Speaker",
+                    device.deviceId
+                )
+            );
+        }
+    });
+
+    if ([...microphones.options].some(
+        option => option.value === previousMic
+    )) {
+        microphones.value = previousMic;
+    }
+
+    if ([...speakers.options].some(
+        option => option.value === previousSpeaker
+    )) {
+        speakers.value = previousSpeaker;
+    }
+}
+
+// Change audio output
+async function changeOutput() {
+    if (!audio.setSinkId) {
+        throw new Error(
+            "Output selection is not supported by this browser."
+        );
+    }
+
+    await audio.setSinkId(speakers.value);
+
+    console.log("Output changed:", audio.sinkId);
+}
+
+// Start listening
+async function startListening() {
+    stopListening();
+
+    try {
+        const deviceId = microphones.value;
+
+        stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                ...(deviceId
+                    ? { deviceId: { exact: deviceId } }
+                    : {}),
+
+                channelCount: { ideal: 1 },
+
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false
+            }
+        });
+
+        // Select speaker before playback
+        if (audio.setSinkId) {
+            await changeOutput();
+        } else if (speakers.value) {
+            throw new Error(
+                "This browser cannot select an audio output."
+            );
+        }
+
+        audio.srcObject = stream;
+        audio.volume = volume.value / 100;
+
+        await audio.play();
+
+        status.textContent = "Listening";
+
+    } catch (error) {
+        console.error(error);
+        stopListening();
+        status.textContent = error.message;
+    }
+}
+
+// Stop listening
+function stopListening() {
+    audio.pause();
+    audio.srcObject = null;
+
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+
+    status.textContent = "Stopped";
+}
+
+// Volume control
+volume.addEventListener("input", () => {
+    audio.volume = volume.value / 100;
+});
+
+// Switch audio output while listening
+speakers.addEventListener("change", async () => {
+    try {
+        await changeOutput();
+    } catch (error) {
+        status.textContent = error.message;
+    }
+});
+
+// Select an output with browser permission
+document.getElementById("chooseOutput").onclick = async () => {
+    try {
+        if (!navigator.mediaDevices.selectAudioOutput) {
+            throw new Error(
+                "Browser output picker is not supported."
+            );
+        }
+
+        const device =
+            await navigator.mediaDevices.selectAudioOutput();
+
+        await loadDevices();
+
+        if (![...speakers.options].some(
+            option => option.value === device.deviceId
+        )) {
+            speakers.add(
+                new Option(
+                    device.label || "Selected Output",
+                    device.deviceId
+                )
+            );
+        }
+
+        speakers.value = device.deviceId;
+        await changeOutput();
+
+    } catch (error) {
+        status.textContent = error.message;
+    }
+};
+
+document.getElementById("start").onclick = startListening;
+document.getElementById("stop").onclick = stopListening;
+
+// Refresh devices when connected/disconnected
+navigator.mediaDevices.addEventListener(
+    "devicechange",
+    () => loadDevices().catch(console.error)
+);
+
+// Initialize
+loadDevices().catch(error => {
+    status.textContent = error.message;
+});
+</script>
+
+</body>
+</html>
+    </body>
+</html>
